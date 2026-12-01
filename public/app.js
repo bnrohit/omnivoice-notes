@@ -47,6 +47,20 @@ els.stop.addEventListener('click', stopRecording);
 els.addNote.addEventListener('click', addTimestampedNote);
 els.note.addEventListener('keydown', e => { if (e.key === 'Enter') addTimestampedNote(); });
 els.refresh.addEventListener('click', renderSessions);
+$('#sessionSearch')?.addEventListener('input', filterSessions);
+function filterSessions() {
+  const query = ($('#sessionSearch')?.value || '').trim().toLowerCase();
+  const cards = [...els.sessions.querySelectorAll('.session')];
+  let visible = 0;
+  for (const card of cards) {
+    const match = !query || (card.textContent || '').toLowerCase().includes(query);
+    card.hidden = !match;
+    card.style.display = match ? '' : 'none';
+    if (match) visible++;
+  }
+  const status = $('#sessionSearchStatus');
+  if (status) status.textContent = `${visible} of ${cards.length} sessions`;
+}
 els.persist.addEventListener('click', requestPersistentStorage);
 els.fileInput.addEventListener('change', importAudio);
 document.addEventListener('visibilitychange', () => {
@@ -293,6 +307,7 @@ async function renderSessions() {
     empty.className = 'empty-state';
     empty.textContent = 'No saved sessions yet. Start a recording or import an audio file.';
     els.sessions.append(empty);
+    filterSessions();
     return;
   }
 
@@ -318,6 +333,7 @@ async function renderSessions() {
     renderStoredContent(node, session);
     els.sessions.append(node);
   }
+  filterSessions();
 }
 
 function renderStoredContent(root, session) {
